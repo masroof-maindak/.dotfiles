@@ -45,6 +45,10 @@
   [Wiki](https://www.dropbox.com/scl/fi/gxl0ndm8ng8iwwl2fynmm/AKG-K371-Brainwavz-oval-earpads.pdf?rlkey=xnxr1p5ie6tnirxhbxwyrjsk6&e=NaN),
   and stuck with it; better than stock across the board
 
+## Tangzu Wan'er SG II Red Lion
+
+- SPLENDOROUS when auto-EQ'd to Harman 2019
+
 ## Acknowledgements
 
 - <https://www.reddit.com/r/oratory1990/wiki/index/list_of_presets/>
