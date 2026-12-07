@@ -16,6 +16,7 @@ abbr --add oc  "opencode"
 abbr --add dm  "darkman"
 abbr --add dmt "darkman toggle"
 abbr --add ns  "niri-session"
+abbr --add dt  "date +%Y-%m-%d"
 
 if type -q bat
     abbr --add cat "bat -p"

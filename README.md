@@ -15,13 +15,12 @@ delightfully whimsical) spell-casting.
 cd && git clone https://github.com/masroof-maindak/.dotfiles
 cd .dotfiles
 
-# Personal machine: (following a 'minimal' archinstall)
-chmod +x *.sh
+# Personal machine: (following a 'minimal' `archinstall`)
 ./bootstrap.sh
 
 # OR
 
-# Remote/minimal server:
+# Remote server/minimal machine:
 ./remote-setup.sh
 ```
 
