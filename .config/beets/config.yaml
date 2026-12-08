@@ -20,7 +20,7 @@ match:
 paths:
   default: $albumartist/$album ($year)/$track. $title
   singleton: Non-Album/$artist/$title
-#   comp: Compilations/$album/$track. $title
+  comp: Compilations/$album/$track. $title
 
 plugins: convert
   deezer
@@ -67,10 +67,13 @@ replaygain:
 fetchart:
   sources:
     - filesystem
-    - coverart: release
+    - albumart
+    - coverart
+    - amazon
     - itunes
-    - coverart: releasegroup
+    - wikipedia
     - "*"
+  enforce_ratio: 15px
 
 lastgenre:
   auto: yes
