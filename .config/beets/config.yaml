@@ -10,6 +10,7 @@ import:
   resume: yes
   incremental: yes
   delete: no
+  languages: en
 
 match:
   strong_rec_thresh: 0.10
