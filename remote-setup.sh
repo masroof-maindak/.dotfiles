@@ -6,8 +6,14 @@ source /etc/os-release
 
 have() { command -v "$1" >/dev/null 2>&1; }
 installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'; }
+step() { printf '\n\e[1;34m==> %s\e[0m\n' "$*"; }
+# at <cmd> <version-flag> <expected prefix>: is the pinned version the one on PATH?
+at() { [[ "$("$1" "$2" 2>/dev/null)" == "$3"* ]]; }
 
-# fish 4 repo
+# pinned versions; bump here to upgrade machines that already ran this
+TMUX_V=3.7c TS_V=0.27.2 LF_V=r42 BAT_V=0.27.0 DELTA_V=0.19.2
+
+step "fish 4 repo"
 case "$ID:$VERSION_ID" in
 ubuntu:*)
     if ! grep -rqs 'fish-shell/release-4' /etc/apt/sources.list.d; then
@@ -28,8 +34,9 @@ debian:12 | debian:13)
     ;;
 esac
 
+step "apt packages"
 missing=()
-for pkg in fish vim fd-find zoxide snapd clang; do
+for pkg in make stow foot-terminfo fish vim fd-find zoxide snapd clang; do
     installed "$pkg" || missing+=("$pkg")
 done
 if [ ${#missing[@]} -gt 0 ]; then
@@ -37,9 +44,10 @@ if [ ${#missing[@]} -gt 0 ]; then
     sudo apt install -y "${missing[@]}"
 fi
 
-# tmux (distro versions < 3.4 break swamp-mode)
-if [ "$(tmux -V 2>/dev/null)" != "tmux 3.7c" ]; then
-    curl -fsSL "https://github.com/tmux/tmux-builds/releases/download/v3.7c/tmux-3.7c-linux-$(uname -m | sed s/aarch64/arm64/).tar.gz" |
+# distro versions < 3.4 break swamp-mode
+step "tmux"
+if ! at tmux -V "tmux $TMUX_V"; then
+    curl -fsSL "https://github.com/tmux/tmux-builds/releases/download/v$TMUX_V/tmux-$TMUX_V-linux-$(uname -m | sed s/aarch64/arm64/).tar.gz" |
         sudo tar -xz --no-same-owner -C /usr/local/bin tmux
     if installed tmux; then
         sudo apt remove -y tmux
@@ -47,7 +55,8 @@ if [ "$(tmux -V 2>/dev/null)" != "tmux 3.7c" ]; then
     hash -r
 fi
 
-# configs; drop the distro's default fish config so ours can be linked
+step "dotfiles (stow)"
+# drop the distro's default fish config so ours can be linked
 [ -L ~/.config/fish/config.fish ] || rm -rf ~/.config/fish
 make stow-remote
 
@@ -57,34 +66,48 @@ source ~/.bash_profile
 set -u
 export PATH="/snap/bin:$PATH"
 
-# sccache (RUSTC_WRAPPER; not packaged on older distros)
-have sccache || curl -fsSL "https://github.com/mozilla/sccache/releases/download/v0.18.0/sccache-v0.18.0-$(uname -m)-unknown-linux-musl.tar.gz" |
-    tar -xz -C ~/.local/bin --strip-components=1 --wildcards '*/sccache'
+# built by older versions of this script; they'd shadow the release binaries on PATH
+rm -f "$CARGO_HOME/bin/bat" "$CARGO_HOME/bin/tree-sitter" "$GOBIN/lf"
 
-# Rust + tools
-have rustup || curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
-have tree-sitter || cargo install tree-sitter-cli --locked
-have bat || cargo install bat --locked
-grep -qx swamp-dark <(bat --list-themes) || bat cache --build
+step "tree-sitter"
+# no musl build; the gnu one runs on glibc < 2.39 (only weak 2.39 symbols, ld.so warns)
+if ! at tree-sitter --version "tree-sitter $TS_V"; then
+    ts=~/.local/bin/tree-sitter
+    curl -fsSL "https://github.com/tree-sitter/tree-sitter/releases/download/v$TS_V/tree-sitter-linux-$(uname -m | sed 's/x86_64/x64/; s/aarch64/arm64/').gz" | gunzip >"$ts"
+    chmod +x "$ts"
+    "$ts" --version >/dev/null 2>&1 || { rm "$ts"; printf '\e[1;31mtree-sitter %s cannot run here; skipped\e[0m\n' "$TS_V" >&2; }
+fi
 
-# Neovim, Go
+step "neovim"
 snap list nvim >/dev/null 2>&1 || sudo snap install nvim --classic
-snap list go >/dev/null 2>&1 || sudo snap install go --classic
 
-# fzf
+step "fzf"
 fzf_dir=~/Documents/repos/fzf
 [ -d "$fzf_dir" ] || git clone --depth 1 https://github.com/junegunn/fzf.git "$fzf_dir"
 [ -x "$fzf_dir/bin/fzf" ] || "$fzf_dir/install" --bin
 ln -sf "$fzf_dir/bin/fzf" "$HOME/.local/bin/fzf"
 
-# lf
-have lf || CGO_ENABLED=0 go install -trimpath -ldflags="-s -w" github.com/gokcehan/lf@latest
+arch=$(dpkg --print-architecture)
 
-# delta
-if ! have delta; then
-    deb="git-delta_0.19.2_$(dpkg --print-architecture).deb"
+step "lf"
+at lf -version "$LF_V" || curl -fsSL "https://github.com/gokcehan/lf/releases/download/$LF_V/lf-linux-$arch.tar.gz" | tar -xz -C ~/.local/bin lf
+
+# musl build: the gnu one needs glibc >= 2.39, and the musl .deb's arch (musl-linux-*) is rejected by dpkg
+step "bat"
+bat_dir="bat-v$BAT_V-$(uname -m)-unknown-linux-musl"
+at bat --version "bat $BAT_V" || curl -fsSL "https://github.com/sharkdp/bat/releases/download/v$BAT_V/$bat_dir.tar.gz" |
+    tar -xz -C ~/.local/bin --strip-components=1 "$bat_dir/bat"
+hash -r
+grep -qx swamp-dark <(bat --list-themes) || bat cache --build
+
+step "delta"
+# `installed` too, so a half-configured package from an interrupted run gets fixed
+if ! { installed git-delta && at delta --version "delta $DELTA_V"; }; then
+    deb="git-delta_${DELTA_V}_$arch.deb"
     tmp=$(mktemp -d)
-    curl -fsSL -o "$tmp/$deb" "https://github.com/dandavison/delta/releases/download/0.19.2/$deb"
+    curl -fsSL -o "$tmp/$deb" "https://github.com/dandavison/delta/releases/download/$DELTA_V/$deb"
     sudo apt install -y "$tmp/$deb"
     rm -rf "$tmp"
 fi
+
+printf '\n\e[1;32m==> done\e[0m\n'
