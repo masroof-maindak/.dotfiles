@@ -20,7 +20,7 @@ mkdir -p $OUTDIR
 touch $LOCKFILE
 notify-send -a toggle-recorder "Recording" "Started"
 
-set OUTPUT (wf-recorder -L | awk '/Name:/ {print $3}' | fuzzel --dmenu)
+set OUTPUT (wf-recorder -L | awk '/Name:/ {print $3}' | fuzzel --dmenu --prompt 'Esc to cancel > ')
 
 if test -z "$OUTPUT"
     rm -f $LOCKFILE

@@ -166,7 +166,7 @@ window-rule {
 
 window-rule {
     match app-id="librewolf"
-    default-column-width { proportion 1.0; }
+    default-column-width { proportion 0.9; }
 }
 
 window-rule {
@@ -234,7 +234,7 @@ binds {
     Mod+B repeat=false { spawn "librewolf"; }
     Mod+V repeat=false { spawn "code"; }
     Mod+Q repeat=false { close-window; }
-    Mod+Alt+R repeat=false { spawn-sh "Handy --toggle-transcription"; }
+    Mod+Alt+R repeat=false { spawn-sh "vocalinux --toggle"; }
 
     // Launchers
     Mod+D { spawn-sh "fuzzel --no-icons"; }
