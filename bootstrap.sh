@@ -101,6 +101,7 @@ sudo systemctl enable --now ufw            # TODO: first-time setup?
 sudo systemctl enable --now sshd
 sudo systemctl enable --now tailscaled
 systemctl enable --user --now darkman
+systemctl enable --user --now ssh-agent.socket
 
 # Custom Desktop Entries
 print_yellow "Copying desktop entries"
