@@ -28,6 +28,7 @@ mkdir -p "$HOME"/.local/{bin,share}
 mkdir -p "$HOME"/Documents/{uni,repos,Vault,wrk,books,projects,prog}
 
 mkdir -p "$XDG_CONFIG_HOME"/
+mkdir -p "$XDG_CONFIG_HOME"/systemd/user/{gvfs-daemon.service.d,gcr-ssh-agent.socket.d} # systemd ignores symlinked drop-in dirs
 mkdir -p "$XDG_STATE_HOME"/vim
 mkdir -p "$XDG_CACHE_HOME"/{bash,python-history,mpd,ruff,go}
 mkdir -p "$XDG_DATA_HOME"/{cargo,go,pyenv}
@@ -101,7 +102,7 @@ sudo systemctl enable --now ufw            # TODO: first-time setup?
 sudo systemctl enable --now sshd
 sudo systemctl enable --now tailscaled
 systemctl enable --user --now darkman
-systemctl enable --user --now ssh-agent.socket
+systemctl enable --user --now gcr-ssh-agent.socket
 
 # Custom Desktop Entries
 print_yellow "Copying desktop entries"
