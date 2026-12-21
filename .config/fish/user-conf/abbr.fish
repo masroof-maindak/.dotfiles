@@ -9,6 +9,7 @@ abbr --add p   "pacman"
 abbr --add py  "python"
 abbr --add l   "lfcd"
 abbr --add m   "make"
+abbr --add j   "just"
 abbr --add dk  "docker"
 abbr --add dkc "docker compose"
 abbr --add bat "bat -p"
@@ -24,6 +25,10 @@ end
 
 abbr --add uvr "uv run"
 abbr --add uvm "uv run manage.py"
+
+abbr --add fm  "ffmpeg"
+abbr --add fpl "ffplay"
+abbr --add fpr "ffprobe"
 
 abbr --add imp "impala"
 abbr --add nmt "nmtui"
