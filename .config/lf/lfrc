@@ -103,7 +103,8 @@ map <enter> shell
 map <backspace> set hidden!
 map <esc> :unselect; clear
 map <c-space> :toggle; up
-map WAL $awww img "$f"
+map WALL $set-wall light "$f"
+map WALD $set-wall dark "$f"
 map Q %lf -remote "send $id :cd \"$OLDPWD\"; quit"
 map . :read; cmd-history-prev; cmd-enter
 

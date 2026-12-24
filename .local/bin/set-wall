@@ -1,0 +1,25 @@
+#!/bin/sh
+
+# set-wall dark|light <image>
+# Point ~/Pictures/Wallpapers/<mode> at <image>; apply it now if <mode> is the
+# active darkman mode. darkman's wallpaper.sh swaps between the two links.
+
+case "$1" in
+dark | light) ;;
+*)
+    echo "usage: set-wall dark|light <image>" >&2
+    exit 1
+    ;;
+esac
+
+[ -f "$2" ] || {
+    echo "set-wall: not a file: $2" >&2
+    exit 1
+}
+
+link="$HOME/Pictures/Wallpapers/$1"
+mkdir -p "${link%/*}"
+ln -sfn "$(realpath "$2")" "$link"
+
+[ "$(darkman get 2>/dev/null)" = "$1" ] && awww img "$link"
+exit 0
