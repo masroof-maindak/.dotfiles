@@ -170,7 +170,7 @@ wezterm
 
 chafa
 gthumb
-imv
+swayimg
 
 ## E-Readers
 

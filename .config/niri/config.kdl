@@ -201,7 +201,6 @@ window-rule {
   match title=r#"^(Open Folder)(.*)$"#
   match title=r#"^(Save As)(.*)$"#
   match title=r#"^(Library)(.*)$"#
-  match app-id="imv"
   match title="Picture-in-Picture"
 
   open-floating true

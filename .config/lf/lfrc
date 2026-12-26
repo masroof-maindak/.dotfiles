@@ -87,6 +87,7 @@ map O $mimeopen --ask $f
 cmd open &{{
     case $(file --mime-type -Lb $f) in
         text/*|application/json|application/javascript) lf -remote "send $id \$$EDITOR \$fx";;
+        image/*) swayimg $fx > /dev/null 2> /dev/null &;;
         *) for f in $fx; do $OPENER $f > /dev/null 2> /dev/null & done;;
     esac
 }}
