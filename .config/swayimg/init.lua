@@ -30,7 +30,8 @@ local pan = 50
 
 local function move(dx, dy)
     local pos = swayimg.viewer.get_position()
-    swayimg.viewer.set_abs_position(pos.x + dx, pos.y + dy)
+    -- floor: touchpad deltas are fractional, API wants ints
+    swayimg.viewer.set_abs_position(math.floor(pos.x + dx), math.floor(pos.y + dy))
 end
 
 local function zoom(factor)
@@ -65,6 +66,15 @@ swayimg.viewer.on_key("k", function() move(0, pan) end)
 swayimg.viewer.on_key("l", function() move(-pan, 0) end)
 swayimg.viewer.on_key("[", function() zoom(1.1) end)
 swayimg.viewer.on_key("]", function() zoom(1 / 1.1) end)
+-- natural touchpad pan; ctrl+scroll zoom redone since this replaces the default
+swayimg.viewer.on_scroll(function(mods, dx, dy)
+    if mods == "Ctrl" then
+        local m, s = swayimg.get_mouse_pos(), swayimg.viewer.scale
+        swayimg.viewer.set_abs_scale(s - s * dy / 10, m.x, m.y)
+    else
+        move(-dx * pan, -dy * pan)
+    end
+end)
 swayimg.viewer.on_key("n", function() swayimg.viewer.open("next") end)
 swayimg.viewer.on_key("p", function() swayimg.viewer.open("prev") end)
 
