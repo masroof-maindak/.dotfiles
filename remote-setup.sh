@@ -36,7 +36,7 @@ esac
 
 step "apt packages"
 missing=()
-for pkg in make stow foot-terminfo fish vim fd-find zoxide snapd clang; do
+for pkg in make stow foot-terminfo fish vim fd-find zoxide snapd clang sccache; do
     installed "$pkg" || missing+=("$pkg")
 done
 if [ ${#missing[@]} -gt 0 ]; then
@@ -75,7 +75,10 @@ if ! at tree-sitter --version "tree-sitter $TS_V"; then
     ts=~/.local/bin/tree-sitter
     curl -fsSL "https://github.com/tree-sitter/tree-sitter/releases/download/v$TS_V/tree-sitter-linux-$(uname -m | sed 's/x86_64/x64/; s/aarch64/arm64/').gz" | gunzip >"$ts"
     chmod +x "$ts"
-    "$ts" --version >/dev/null 2>&1 || { rm "$ts"; printf '\e[1;31mtree-sitter %s cannot run here; skipped\e[0m\n' "$TS_V" >&2; }
+    "$ts" --version >/dev/null 2>&1 || {
+        rm "$ts"
+        printf '\e[1;31mtree-sitter %s cannot run here; skipped\e[0m\n' "$TS_V" >&2
+    }
 fi
 
 step "neovim"
@@ -109,5 +112,9 @@ if ! { installed git-delta && at delta --version "delta $DELTA_V"; }; then
     sudo apt install -y "$tmp/$deb"
     rm -rf "$tmp"
 fi
+
+step "uv"
+curl -LsSf https://astral.sh/uv/install.sh | sh
+uv tool install curl -LsSf https://astral.sh/uv/install.sh | sh
 
 printf '\n\e[1;32m==> done\e[0m\n'
