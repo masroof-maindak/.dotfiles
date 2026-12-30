@@ -2,7 +2,7 @@ local wezterm = require("wezterm")
 local appearance = require("appearance")
 local config = {}
 
-config.font = wezterm.font("Berkeley Mono Condensed")
+config.font = wezterm.font("MartianMono Nerd Font")
 if appearance.is_dark() then
 	config.color_scheme = "swamp-dark"
 else

@@ -2,6 +2,7 @@
 inode/directory=com.system76.CosmicFiles.desktop;
 application/x-zerosize=nvim.desktop;
 text/x-csrc=nvim.desktop;
+video/matroska=mpv.desktop;
 
 [Default Applications]
 application/pdf=org.pwmt.zathura-pdf-mupdf.desktop
@@ -47,3 +48,4 @@ video/mp4=mpv.desktop
 video/webm=mpv.desktop
 x-scheme-handler/discord=vesktop.desktop
 x-scheme-handler/claude-cli=claude-code-url-handler.desktop
+video/matroska=mpv.desktop
