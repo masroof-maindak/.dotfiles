@@ -86,7 +86,6 @@ wget
 
 ## Stack
 
-alsa-utils
 pavucontrol
 pipewire
 pipewire-pulse

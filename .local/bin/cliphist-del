@@ -1,0 +1,21 @@
+#!/bin/sh
+
+# Pick clipboard entries to delete. To keep a few and delete the rest: mark
+# the keepers, then invert w/ ctrl-r.
+
+# fzf runs the preview in $SHELL (fish)
+export SHELL=sh
+
+preview='
+entry() { printf "%s\t" {1} | cliphist decode; }
+case {2} in
+"[[ binary data"*) entry | chafa -f sixel -s "${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES}" - ;;
+*) entry ;;
+esac'
+
+cliphist list | fzf --multi --reverse --no-sort --delimiter '\t' --with-nth 2.. \
+    --prompt 'delete: ' \
+    --header 'tab: mark | ctrl-a: mark all | ctrl-r: invert | enter: delete | esc: cancel' \
+    --bind 'ctrl-a:select-all,ctrl-r:toggle-all' \
+    --preview "$preview" |
+    cliphist delete

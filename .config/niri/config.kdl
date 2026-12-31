@@ -55,7 +55,11 @@ output "California Institute of Technology 0x144A Unknown" {
 }
 
 // Personal ultrawide
-output "Dell Inc. - DELL U3415W - DP-2" {}
+output "DP-2" {
+    layout {
+        default-column-width { proportion 0.5; }
+    }
+}
 
 layout {
     gaps 8
@@ -63,6 +67,7 @@ layout {
 	always-center-single-column
 	default-column-display "normal"
 	background-color "transparent"
+	fullscreen-backdrop-color "transparent"
 
 	tab-indicator {
 		hide-when-single-tab
@@ -91,7 +96,6 @@ layout {
         proportion 0.66667
 	}
 
-    // Set to 0.5 on ultrawide
     default-column-width { proportion 0.66667; }
 
     focus-ring {
@@ -211,10 +215,15 @@ window-rule {
     match app-id=r#"^org\.gnome\.World\.Secrets$"#
     match title=r#"[gG]mail"#
     match title=r#".*[Ww]hats[aA]pp.*$"#
-    // TODO: block notifications
 	// Visible on deliberate screenshot:
     // block-out-from "screencast"
 
+    block-out-from "screen-capture"
+}
+
+// mako
+layer-rule {
+    match namespace="^notifications$"
     block-out-from "screen-capture"
 }
 
@@ -245,20 +254,22 @@ binds {
 	Mod+Shift+N repeat=false { spawn "networkmanager_dmenu"; }
 
 	// Media & Other
-    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "amixer sset Master 2%+"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "amixer sset Master 2%-"; }
-    XF86AudioMute        allow-when-locked=true { spawn-sh "amixer sset Master toggle"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 2%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"; }
+    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
 
-	XF86KbdBrightnessUp   { spawn-sh "bash -c brightnessctl --device=smc::kbd_backlight set 5%+"; }
-	XF86KbdBrightnessDown { spawn-sh "bash -c brightnessctl --device=smc::kbd_backlight set 5%-"; }
+	XF86KbdBrightnessUp   { spawn-sh "brightnessctl --device=smc::kbd_backlight set 5%+"; }
+	XF86KbdBrightnessDown { spawn-sh "brightnessctl --device=smc::kbd_backlight set 5%-"; }
 
 	XF86MonBrightnessUp   { spawn-sh "brightnessctl set 5%+"; }
 	XF86MonBrightnessDown { spawn-sh "brightnessctl set 5%-"; }
 
 	XF86AudioMedia repeat=false { spawn-sh "playerctl play-pause"; }
 	XF86AudioPlay  repeat=false { spawn-sh "playerctl play-pause"; }
+	XF86AudioPause repeat=false { spawn-sh "playerctl play-pause"; }
 	XF86AudioPrev  repeat=false { spawn-sh "playerctl previous"; }
 	XF86AudioNext  repeat=false { spawn-sh "playerctl next"; }
+	XF86TouchpadToggle repeat=false { toggle-touchpad; }
 
 	// Floating
 	Mod+Space  repeat=false     { toggle-window-floating; }
@@ -306,9 +317,14 @@ binds {
     Mod+Shift+Ctrl+Down  { move-workspace-to-monitor-down; }
 
 	// Workspace movement
+	Mod { release { toggle-overview; }; }
 	Mod+O repeat=false { toggle-overview; }
     Mod+Ctrl+U { move-column-to-workspace-down; }
     Mod+Ctrl+I { move-column-to-workspace-up; }
+    Mod+Ctrl+Shift+Page_Down { move-column-to-new-workspace-below; }
+    Mod+Ctrl+Shift+Page_Up   { move-column-to-new-workspace-above; }
+    Mod+Ctrl+Shift+U         { move-column-to-new-workspace-below; }
+    Mod+Ctrl+Shift+I         { move-column-to-new-workspace-above; }
 
     Mod+Page_Down repeat=false { move-workspace-down; }
     Mod+Page_Up   repeat=false { move-workspace-up; }
@@ -344,6 +360,8 @@ binds {
     Mod+Ctrl+8 { move-window-to-workspace 8; }
     Mod+Ctrl+9 { move-window-to-workspace 9; }
     Mod+Tab { focus-workspace-previous; }
+    Ctrl+Alt+Tab       { focus-panel-next; }
+    Ctrl+Alt+Shift+Tab { focus-panel-previous; }
 
 	// Column Adjustment
 	Mod+T { toggle-column-tabbed-display; }
@@ -360,6 +378,7 @@ binds {
 
 	// Resizing
     Mod+F { maximize-column; }
+    Mod+M { maximize-window-to-edges; }
     Mod+Minus { set-column-width "-5%"; }
     Mod+Equal { set-column-width "+5%"; }
     Mod+Shift+Minus { set-window-height "-5%"; }
@@ -377,6 +396,8 @@ binds {
 
 	// Other
     Mod+Shift+Q { quit; }
+    Mod+Alt+L allow-when-locked=true repeat=false { spawn-sh "qs -p ~/.config/quickshell/lockscreen.qml"; }
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     // Screen mirroring
@@ -391,12 +412,15 @@ binds {
     Mod+End  { focus-column-last; }
     Mod+Ctrl+Home { move-column-to-first; }
     Mod+Ctrl+End  { move-column-to-last; }
+
     // Similarly, you can bind touchpad scroll "ticks".
     // Touchpad scrolling is continuous, so for these binds it is split into
     // discrete intervals.
     // These binds are also affected by touchpad's natural-scroll, so these
     // example binds are "inverted", since we have natural-scroll enabled for
     // touchpads by default.
-    // Mod+TouchpadScrollDown { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.02+"; }
-    // Mod+TouchpadScrollUp   { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.02-"; }
+    Mod+TouchpadScrollDown { spawn "wpctl" "set-volume" "-l" "1.0" "@DEFAULT_AUDIO_SINK@" "0.02+"; }
+    Mod+TouchpadScrollUp   { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.02-"; }
+    Mod+Shift+TouchpadScrollDown { spawn-sh "brightnessctl set 1%+"; }
+    Mod+Shift+TouchpadScrollUp   { spawn-sh "brightnessctl set 1%-"; }
 }

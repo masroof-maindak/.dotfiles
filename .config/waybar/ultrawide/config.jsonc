@@ -37,7 +37,7 @@
     "wireplumber": {
         "format": "<b>vol</b>: {volume}",
         "format-muted": "<b>mut</b>",
-        "on-click": "amixer sset Master toggle",
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
         "on-click-right": "pavucontrol"
     }
 }

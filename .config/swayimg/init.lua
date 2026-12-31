@@ -46,6 +46,8 @@ local function run(mode, cmd, msg)
     swayimg.text.status = msg
 end
 
+local confirm = [=[[ "$(printf 'No\nYes' | fuzzel -d -l 2 --placeholder 'Delete image?')" = Yes ]]=]
+
 -- both modes
 for _, mode in ipairs({ swayimg.viewer, swayimg.gallery }) do
     mode.on_key("q", function() swayimg.exit() end)
@@ -53,6 +55,7 @@ for _, mode in ipairs({ swayimg.viewer, swayimg.gallery }) do
     mode.on_key("Ctrl-l", function() run(mode, "set-wall light %s", "light wallpaper set") end)
     mode.on_key("Shift-y", function() run(mode, "magick %s png:- | wl-copy -t image/png", "image copied") end)
     mode.on_key("Ctrl-c", function() run(mode, "printf '%%s' %s | wl-copy", "path copied") end)
+    mode.on_key("Shift-d", function() run(mode, confirm .. " && rm -- %s", "") end)
 end
 
 -- viewer

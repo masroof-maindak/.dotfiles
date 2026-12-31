@@ -246,7 +246,7 @@ map K :move_parent_dir up
 cmd yank_path $printf '%s' "$f" | wl-copy
 cmd yank_file ${{
     mime_type=$(file --mime-type -b $f)
-    case {mime_type} in
+    case $mime_type in
         image/png) wl-copy -t image/png < "$f" ;;
         image/*) magick "$f" png:- | wl-copy -t image/png ;;
         *) wl-copy < "$f" ;;
