@@ -1,0 +1,13 @@
+services:
+  vikunja:
+    image: vikunja/vikunja:latest
+    container_name: vikunja
+    environment:
+      VIKUNJA_CORS_ENABLE: "false"
+    ports:
+      - "3456:3456"
+    volumes:
+      - ./db:/db
+      - ./files:/app/vikunja/files
+    restart: unless-stopped
+
